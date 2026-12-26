@@ -2,16 +2,23 @@ import 'dotenv/config';
 import http from 'node:http';
 import connectDB from './db/index.js';
 import app from './app.js';
+import { User } from './models/user.model.js';
+import { seedAdmin } from './db/seedAdmin.js';
+
+const required = ['MONGO_URI', 'ACCESS_TOKEN_SECRET', 'REFRESH_TOKEN_SECRET'];
+for (const name of required) {
+  if (!process.env[name]) {
+    console.error(`Set ${name} in .env`);
+    process.exit(1);
+  }
+}
 
 const port = process.env.PORT || 8000;
 
-if (!process.env.MONGO_URI) {
-  console.error('Set MONGO_URL in .env');
-  process.exit(1);
-}
-
 connectDB()
-  .then(() => {
+  .then(async () => {
+    await User.init();   // email ka unique index pehle ban jaaye
+    await seedAdmin();   // ADMIN_EMAIL aur ADMIN_PASSWORD se admin
     const server = http.createServer(app);
     server.listen(port, () => {
       console.log(`Server is running on port ${port}`);

@@ -1,6 +1,7 @@
 import express from 'express';
 //import cors from 'cors';
 import healthRoute from './routes/health.routes.js';
+import userRoute from './routes/user.routes.js';
 
 const app = express();
 
@@ -9,6 +10,7 @@ app.use(express.json({ limit: '16kb' }));
 app.use(express.static('public'));
 
 app.use('/api', healthRoute);
+app.use('/api/users', userRoute);
 
 app.use('/api', (req, res) => {
   res.status(404).json({ error: 'Not found' });
@@ -16,7 +18,13 @@ app.use('/api', (req, res) => {
 
 app.use((err, req, res, next) => {
   console.error(err);
-  res.status(500).json({ error: 'Something went wrong' });
+  const statusCode =
+    err.statusCode ||
+    (err.code === 11000 ? 409 : err.name === 'ValidationError' ? 400 : 500);
+
+  res.status(statusCode).json({
+    error: statusCode === 500 ? 'Something went wrong' : err.message
+  });
 });
 
 export default app;
