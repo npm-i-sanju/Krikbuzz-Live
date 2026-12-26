@@ -2,6 +2,7 @@ import express from 'express';
 //import cors from 'cors';
 import healthRoute from './routes/health.routes.js';
 import userRoute from './routes/user.routes.js';
+import matchRoutes from './routes/matches.routes.js';
 
 const app = express();
 
@@ -11,6 +12,7 @@ app.use(express.static('public'));
 
 app.use('/api', healthRoute);
 app.use('/api/users', userRoute);
+app.use('/api/matches', matchRoutes);
 
 app.use('/api', (req, res) => {
   res.status(404).json({ error: 'Not found' });
