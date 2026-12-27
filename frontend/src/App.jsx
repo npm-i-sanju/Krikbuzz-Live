@@ -1,122 +1,84 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useState } from 'react';
+import { Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { logout } from './api/authApi.js';
+import { errorText } from './api/client.js';
+import { clearCredentials } from './store/authSlice.js';
+import MatchPage from './pages/MatchPage.jsx';
+import LoginPage from './pages/LoginPage.jsx';
+import SignupPage from './pages/SignupPage.jsx';
+import NotFoundPage from './pages/NotFoundPage.jsx';
+import Button from './components/ui/Button.jsx';
 
-function App() {
-  const [count, setCount] = useState(0)
+function Header() {
+  const user = useSelector((state) => state.auth.user);
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const [logoutError, setLogoutError] = useState('');
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  const handleLogout = async () => {
+    setLoggingOut(true);
+    setLogoutError('');
+    try {
+      await logout();
+      dispatch(clearCredentials());
+      navigate('/');
+    } catch (error) {
+      setLogoutError(errorText(error));
+    } finally {
+      setLoggingOut(false);
+    }
+  };
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+    <header className="site-header">
+      <div className="site-header__inner">
+        <Link className="brand" to="/" aria-label="Krikbuzz Live home">
+          <span className="brand__mark" aria-hidden="true">K</span>
+          <span>KRIK<span className="brand__accent">BUZZ</span></span>
+        </Link>
+        <nav className="site-nav" aria-label="Main navigation">
+          <Link className="site-nav__live" to="/">
+            <span className="live-dot" /> Live centre
+          </Link>
+          {user ? (
+            <div className="account-menu">
+              <span className="account-menu__name">{user.name}</span>
+              <Button variant="quiet" loading={loggingOut} onClick={handleLogout}>
+                Log out
+              </Button>
+            </div>
+          ) : (
+            <div className="account-menu">
+              <Link className="site-nav__login" to="/login">Log in</Link>
+              <Link className="button button--small" to="/signup">Join free</Link>
+            </div>
+          )}
+        </nav>
+      </div>
+      {logoutError && <p className="header-error" role="alert">{logoutError}</p>}
+    </header>
+  );
 }
 
-export default App
+export default function App() {
+  return (
+    <div className="app-shell">
+      <Header />
+      <main className="main-content">
+        <Routes>
+          <Route path="/" element={<MatchPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/signup" element={<SignupPage />} />
+          <Route path="/404" element={<NotFoundPage />} />
+          <Route path="*" element={<Navigate to="/404" replace />} />
+        </Routes>
+      </main>
+      <footer className="site-footer">
+        <span>Ball by ball. Together.</span>
+        <span>© {new Date().getFullYear()} Krikbuzz Live</span>
+      </footer>
+    </div>
+  );
+}

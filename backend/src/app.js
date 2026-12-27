@@ -1,12 +1,25 @@
 import express from 'express';
-//import cors from 'cors';
+import cors from 'cors';
 import healthRoute from './routes/health.routes.js';
 import userRoute from './routes/user.routes.js';
 import matchRoutes from './routes/matches.routes.js';
 
 const app = express();
 
-//app.use(cors({ origin: process.env.CORS_ORIGIN, credentials: true }));
+const allowedOrigins = process.env.CORS_ORIGIN
+  ? process.env.CORS_ORIGIN.split(',').map((origin) => origin.trim()).filter(Boolean)
+  : ['http://localhost:5173', 'http://127.0.0.1:5173'];
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+      const error = new Error('Origin is not allowed by CORS');
+      error.statusCode = 403;
+      return callback(error);
+    },
+  }),
+);
 app.use(express.json({ limit: '16kb' }));
 app.use(express.static('public'));
 
