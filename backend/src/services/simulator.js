@@ -81,3 +81,20 @@ export function nextBall(state, outcome) {
 
   return { ball, state: s };
 }
+
+// Agla over jo abhi shuru nahi hua. Predictions isi par lagti hain.
+export function nextOver(s) {
+  const startOfNextInnings = () =>
+    s.innings === 1
+      ? { game: s.game, innings: 2, over: 1 }
+      : { game: s.game + 1, innings: 1, over: 1 };
+
+  if (s.done) return startOfNextInnings();
+
+  const current = Math.floor(s.legal / 6) + 1;
+  // Over shuru hua agar legal ball ho chuki hai, ya wide ya no-ball se runs aa gaye
+  const started = s.legal % 6 !== 0 || s.overRuns > 0;
+  const over = started ? current + 1 : current;
+
+  return over > 20 ? startOfNextInnings() : { game: s.game, innings: s.innings, over };
+}

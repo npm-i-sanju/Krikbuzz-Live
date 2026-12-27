@@ -6,6 +6,10 @@ import { User } from './models/user.model.js';
 import { seedAdmin } from './db/seedAdmin.js';
 import { startSimulator } from './services/matchEngine.js';
 import { attachHub } from './ws/hub.js';
+import { Prediction } from './models/prediction.model.js';
+import { startScoring, recoverUnscored } from './services/predictions.js';
+
+
 
 const required = ['MONGO_URI', 'ACCESS_TOKEN_SECRET', 'REFRESH_TOKEN_SECRET'];
 for (const name of required) {
@@ -21,6 +25,9 @@ connectDB()
   .then(async () => {
     await User.init();
     await seedAdmin();
+    await Prediction.init();
+    await recoverUnscored();
+    startScoring();
     await startSimulator();
     const server = http.createServer(app);
     attachHub(server);

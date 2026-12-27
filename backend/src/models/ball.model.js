@@ -24,6 +24,11 @@ const ballSchema = new mongoose.Schema({
     target: Number,
   },
   commentary: String,
+  next: {
+    game: Number,
+    innings: Number,
+    over: Number
+  },
 });
 
 export const Ball = mongoose.model('Ball', ballSchema);
