@@ -72,6 +72,14 @@ export function attachHub(server) {
     }
   });
 
+    // Commentary bhi sirf &chat=1 wale clients ko, taaki ball ka stream saaf rahe
+  matchEvents.on('commentary', (c) => {
+    const text = JSON.stringify({ type: 'commentary', ...c });
+    for (const ws of wss.clients) {
+      if (ws.wantsChat && !ws.queue && ws.readyState === 1) ws.send(text);
+    }
+  });
+
   // Chupchaap toota connection pakadna (JSON heartbeat hata diya, sirf ping)
   setInterval(() => {
     for (const ws of wss.clients) {

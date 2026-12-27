@@ -23,6 +23,15 @@ export function advance(state) {
   }
   return { ...initialState(state.game + 1), seq: state.seq };
 }
+const describe = (outcome, runs) => {
+  if (outcome === 'W') return 'OUT!';
+  if (outcome === 'wide') return 'wide';
+  if (outcome === 'noball') return 'no ball';
+  if (runs === 4) return 'FOUR!';
+  if (runs === 6) return 'SIX!';
+  if (runs === 0) return 'no run';
+  return runs === 1 ? '1 run' : `${runs} runs`;
+};
 
 export function nextBall(state, outcome) {
   const s = { ...state };
@@ -78,6 +87,7 @@ export function nextBall(state, outcome) {
       target: s.target,
     },
   };
+    ball.commentary = `${ball.bowler} to ${ball.batter}: ${describe(outcome, runs)}`;
 
   return { ball, state: s };
 }

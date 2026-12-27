@@ -8,6 +8,7 @@ import { nextOver } from '../services/simulator.js';
 import { Chat } from '../models/chat.model.js';
 import { allowMessage } from '../services/rateLimit.js';
 import { isAbusive } from '../services/ai.js';
+import { answerQuestion } from '../services/ask.js';
 
 
 const router = Router();
@@ -98,6 +99,17 @@ router.post('/:id/chat', requireAuth, async (req, res) => {
   const message = { name: saved.name, text: saved.text, at: saved.at };
   matchEvents.emit('chat', message);
   res.status(201).json(message);
+});
+
+router.post('/:id/ask', requireAuth, async (req, res) => {
+  const question = typeof req.body?.question === 'string' ? req.body.question.trim() : '';
+  if (!question || question.length > 200) {
+    return res.status(400).json({ message: 'Ask a question of 1 to 200 characters' });
+  }
+  if (!allowMessage(`ask-${req.user._id}`)) {
+    return res.status(429).json({ message: 'Slow down: 5 questions per 10 seconds' });
+  }
+  res.json({ answer: await answerQuestion(question) });
 });
 
 router.post('/:id/simulate', requireAuth, requireRole('admin'), async (req, res) => {

@@ -8,6 +8,7 @@ import { startSimulator } from './services/matchEngine.js';
 import { attachHub } from './ws/hub.js';
 import { Prediction } from './models/prediction.model.js';
 import { startScoring, recoverUnscored } from './services/predictions.js';
+import { startCommentary } from './services/commentary.js';
 
 
 
@@ -28,6 +29,7 @@ connectDB()
     await Prediction.init();
     await recoverUnscored();
     startScoring();
+    startCommentary()
     await startSimulator();
     const server = http.createServer(app);
     attachHub(server);
