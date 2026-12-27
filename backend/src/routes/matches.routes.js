@@ -2,9 +2,13 @@ import { Router } from 'express';
 import { Ball } from '../models/ball.model.js';
 import { Prediction } from '../models/prediction.model.js';
 import { requireAuth, requireRole } from '../middleware/auth.middleware.js';
-import { MATCH_ID, getState, getOpenState, tick } from '../services/matchEngine.js';
+import { MATCH_ID, getState, getOpenState, tick,matchEvents } from '../services/matchEngine.js';
 import { BUCKETS } from '../services/rules.js';
 import { nextOver } from '../services/simulator.js';
+import { Chat } from '../models/chat.model.js';
+import { allowMessage } from '../services/rateLimit.js';
+import { isAbusive } from '../services/ai.js';
+
 
 const router = Router();
 
@@ -69,6 +73,31 @@ router.get('/:id/leaderboard', async (req, res) => {
     leaderboard.push({ userId: rows[i]._id, name: rows[i].name, points: rows[i].points });
   }
   res.json({ leaderboard });
+});
+
+router.get('/:id/chat', async (req, res) => {
+  const list = await Chat.find().sort({ at: -1 }).limit(50).select('-_id -__v -userId -matchId').lean();
+  res.json({ messages: list.reverse() });
+});
+
+router.post('/:id/chat', requireAuth, async (req, res) => {
+  const text = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
+  if (!text || text.length > 200) {
+    return res.status(400).json({ message: 'Write 1 to 200 characters' });
+  }
+  if (!allowMessage(req.user._id)) {
+    return res.status(429).json({ message: 'Slow down: 5 messages per 10 seconds' });
+  }
+  if (await isAbusive(text)) {
+    return res.status(422).json({ message: 'Message blocked by moderation' });
+  }
+
+  const saved = await Chat.create({
+    matchId: MATCH_ID, userId: req.user._id, name: req.user.name, text, at: Date.now(),
+  });
+  const message = { name: saved.name, text: saved.text, at: saved.at };
+  matchEvents.emit('chat', message);
+  res.status(201).json(message);
 });
 
 router.post('/:id/simulate', requireAuth, requireRole('admin'), async (req, res) => {

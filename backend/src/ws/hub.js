@@ -22,6 +22,9 @@ export function attachHub(server) {
     const url = new URL(req.url, 'http://localhost');
     if (url.searchParams.get('matchId') !== MATCH_ID) return ws.close(1008, 'No such match');
 
+    // Chat sirf unko jo &chat=1 likhte hain
+    ws.wantsChat = url.searchParams.get('chat') === '1';
+
     const since = Math.max(0, Number.parseInt(url.searchParams.get('since'), 10) || 0);
     let last = since;
     ws.queue = []; // replay ke dauraan live balls yahin rukti hain
@@ -61,13 +64,20 @@ export function attachHub(server) {
     }
   });
 
-  // Chupchaap toota connection pakadna
+  // Chat sirf unko jo maangte hain (&chat=1). Contest ka test sirf balls dekhega
+  matchEvents.on('chat', (message) => {
+    const text = JSON.stringify({ type: 'chat', ...message });
+    for (const ws of wss.clients) {
+      if (ws.wantsChat && !ws.queue && ws.readyState === 1) ws.send(text);
+    }
+  });
+
+  // Chupchaap toota connection pakadna (JSON heartbeat hata diya, sirf ping)
   setInterval(() => {
     for (const ws of wss.clients) {
       if (!ws.isAlive) { ws.terminate(); continue; }
       ws.isAlive = false;
       ws.ping();
-      //if (!ws.queue && ws.readyState === 1) ws.send(JSON.stringify({ type: 'heartbeat' }));
     }
   }, HEARTBEAT_MS);
 
