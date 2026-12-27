@@ -8,8 +8,9 @@ import {
 } from '../store/matchSlice.js';
 
 function socketEndpoint() {
-  const configuredUrl = import.meta.env.DEV ? '' : import.meta.env.VITE_WS_URL;
-  if (configuredUrl) return configuredUrl;
+  // Live site par seedha Render backend se judo
+  if (!import.meta.env.DEV) return 'wss://krikbuzz-live-692y.onrender.com/ws';
+  // Laptop par (npm run dev) Vite proxy use hoga
   const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
   return `${protocol}//${window.location.host}/ws`;
 }
