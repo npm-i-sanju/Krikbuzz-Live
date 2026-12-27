@@ -1,0 +1,7 @@
+{
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://krikbuzz-live-bfhm.vercel.app/api/:path*" },
+    { "source": "/ws", "destination": "https://krikbuzz-live-bfhm.vercel.app/ws" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
