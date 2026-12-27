@@ -2238,6 +2238,22 @@ body {
   color: #d9e7e1;
 }
 
+.ball-feed__scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #b9d3c2 transparent;
+  scrollbar-width: thin;
+}
+
+.ball-feed__over-heading {
+  margin: 0;
+  padding: 14px 0 8px;
+  color: #71838e;
+  border-top: 1px solid #edf1f3;
+  font-size: 10px;
+  font-weight: 700;
+}
+
 @media (max-width: 800px) {
   .match-layout {
     grid-template-columns: minmax(0, 1fr) minmax(265px, 0.85fr);
