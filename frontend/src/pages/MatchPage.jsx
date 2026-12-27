@@ -83,11 +83,17 @@ export default function MatchPage() {
     <div className="page-container match-page">
       <div className="match-page__heading">
         <div>
-          <span className="eyebrow">Your front-row seat</span>
-          <h1>Match centre</h1>
+          <span className="eyebrow">Cricket · Live coverage</span>
+          <h1>Live scores</h1>
         </div>
         <ConnectionBadge status={connection} />
       </div>
+      <nav className="match-tabs" aria-label="Match sections">
+        <a className="match-tabs__link match-tabs__link--active" href="#live-match">Live score</a>
+        <a className="match-tabs__link" href="#match-feed">Commentary</a>
+        <a className="match-tabs__link" href="#fan-chat">Fan zone</a>
+        <span className="match-tabs__meta">Match ID: {match.id}</span>
+      </nav>
       {error && <ErrorState message={error} onRetry={() => execute().catch(() => {})} loading={loading} />}
       <Scoreboard match={match} score={score} />
       <div className="match-layout">

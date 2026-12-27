@@ -10,7 +10,7 @@ function deliveryResult(ball) {
 
 export default function BallFeed({ balls }) {
   return (
-    <section className="panel feed-panel">
+    <section className="panel feed-panel" id="match-feed">
       <div className="panel-heading">
         <div>
           <span className="eyebrow">Every delivery</span>

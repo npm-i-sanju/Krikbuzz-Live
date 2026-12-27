@@ -35,7 +35,7 @@ export default function PredictionPanel({ matchId, nextOver, signedIn }) {
   };
 
   return (
-    <section className="panel prediction-panel">
+    <section className="panel prediction-panel" id="predictions">
       <div className="panel-heading">
         <div>
           <span className="eyebrow">Play along</span>

@@ -35,13 +35,19 @@ function Header() {
     <header className="site-header">
       <div className="site-header__inner">
         <Link className="brand" to="/" aria-label="Krikbuzz Live home">
-          <span className="brand__mark" aria-hidden="true">K</span>
-          <span>KRIK<span className="brand__accent">BUZZ</span></span>
+          <span className="brand__mark" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </span>
+          <span>KRIKBUZZ <small>LIVE</small></span>
         </Link>
         <nav className="site-nav" aria-label="Main navigation">
-          <Link className="site-nav__live" to="/">
-            <span className="live-dot" /> Live centre
+          <Link className="site-nav__item site-nav__item--active" to="/">
+            Live scores
           </Link>
+          <a className="site-nav__item" href="/#match-feed">Commentary</a>
+          <a className="site-nav__item" href="/#fan-chat">Fan zone</a>
           {user ? (
             <div className="account-menu">
               <span className="account-menu__name">{user.name}</span>
@@ -52,7 +58,7 @@ function Header() {
           ) : (
             <div className="account-menu">
               <Link className="site-nav__login" to="/login">Log in</Link>
-              <Link className="button button--small" to="/signup">Join free</Link>
+              <Link className="button button--small" to="/signup">Sign up</Link>
             </div>
           )}
         </nav>

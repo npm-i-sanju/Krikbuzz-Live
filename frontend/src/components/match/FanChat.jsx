@@ -24,7 +24,7 @@ export default function FanChat({ matchId, messages, signedIn }) {
   };
 
   return (
-    <section className="panel chat-panel">
+    <section className="panel chat-panel" id="fan-chat">
       <div className="panel-heading">
         <div>
           <span className="eyebrow">The stands</span>
