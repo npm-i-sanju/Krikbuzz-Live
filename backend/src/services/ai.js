@@ -23,11 +23,9 @@ export async function llm(system, user) {
 }
     const data = await res.json();
     return data.choices?.[0]?.message?.content?.trim() ?? null;
-  } catch {
-    
-  console.warn('LLM failed:', error.message);
-  return null;
-
+  } catch (error) {
+    console.warn('LLM failed:', error.message);
+    return null;
   }
 }
 
