@@ -5,6 +5,7 @@ import app from './app.js';
 import { User } from './models/user.model.js';
 import { seedAdmin } from './db/seedAdmin.js';
 import { startSimulator } from './services/matchEngine.js';
+import { attachHub } from './ws/hub.js';
 
 const required = ['MONGO_URI', 'ACCESS_TOKEN_SECRET', 'REFRESH_TOKEN_SECRET'];
 for (const name of required) {
@@ -22,6 +23,7 @@ connectDB()
     await seedAdmin();
     await startSimulator();
     const server = http.createServer(app);
+    attachHub(server);
     server.listen(port, () => {
       console.log(`Server is running on port ${port}`);
     });

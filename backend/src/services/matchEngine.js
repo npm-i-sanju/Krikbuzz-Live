@@ -5,7 +5,7 @@ import { MatchState } from '../models/matchState.model.js';
 import { initialState, advance, nextBall, pickOutcome } from './simulator.js';
 
 export const MATCH_ID = 'demo';
-const BALL_MS = Number(process.env.BALL_MS) || 2500;
+const BALL_MS = Number(process.env.BALL_MS) || 2000;
 
 // WebSocket aur Redis baad mein isi par 'ball' event sunenge
 export const matchEvents = new EventEmitter();
@@ -47,7 +47,7 @@ export async function startSimulator() {
   const saved = await MatchState.findOne({ matchId: MATCH_ID }).lean();
   state = saved ? saved.state : initialState(1);
 
-  const loop = async () => {
+    const loop = async () => {
     try {
       await tick();
     } catch (error) {
