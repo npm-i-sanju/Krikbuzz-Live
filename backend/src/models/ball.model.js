@@ -31,4 +31,6 @@ const ballSchema = new mongoose.Schema({
   },
 });
 
+ballSchema.index({ matchId: 1, game: 1 });
+
 export const Ball = mongoose.model('Ball', ballSchema);

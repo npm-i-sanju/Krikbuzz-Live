@@ -50,7 +50,7 @@ frontend origin for direct browser REST requests.
 
 | Collection | Main fields | Purpose |
 | --- | --- | --- |
-| `Ball` | `matchId`, unique `seq`, `game`, `innings`, `over`, batter/bowler, outcome, runs, score snapshot, `next`, commentary | Durable delivery history and replay source |
+| `Ball` | `matchId`, unique `seq`, `game`, `innings`, `over`, batter/bowler, outcome, runs, score snapshot, `next`, commentary | Recent delivery history and replay source; keeps the current and previous game |
 | `MatchState` | unique `matchId`, mixed `state` | Latest simulator state used to resume the match |
 | `User` | name, unique email, password hash, role, refresh-token hash | Fan/admin identity and authentication |
 | `Prediction` | user, game, innings, over, bucket, points, scored | One prediction per user per over; compound unique index prevents duplicates |
@@ -79,7 +79,9 @@ frontend origin for direct browser REST requests.
   Multiple backend instances need shared pub/sub (and a deployment strategy for
   replay/live ordering) before horizontal scaling.
 - **Sequence replay:** the durable `seq` supports reconnect catch-up; the API
-  currently returns all matching balls after `since` without pagination.
+  returns matching balls after `since`, bounded by the current and previous
+  game. Older ball documents are pruned at startup and when a new game begins;
+  predictions and chat are retained.
 - **Authentication storage:** the browser keeps the access token in
   `sessionStorage`. This avoids persistence across browser sessions but does
   not protect tokens from same-origin script execution.
