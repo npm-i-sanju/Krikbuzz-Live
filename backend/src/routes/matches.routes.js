@@ -1,9 +1,10 @@
 import { Router } from 'express';
 import { Ball } from '../models/ball.model.js';
 import { Prediction } from '../models/prediction.model.js';
-import { requireAuth, requireRole } from '../middleware/auth.middleware.js';
+import { optionalAuth, requireAuth, requireRole } from '../middleware/auth.middleware.js';
 import { MATCH_ID, getState, getOpenState, tick,matchEvents } from '../services/matchEngine.js';
 import { BUCKETS } from '../services/rules.js';
+import { buildLeaderboard } from '../services/leaderboard.js';
 import { nextOver } from '../services/simulator.js';
 import { Chat } from '../models/chat.model.js';
 import { allowMessage } from '../services/rateLimit.js';
@@ -63,17 +64,11 @@ router.post('/:id/predictions', requireAuth, async (req, res) => {
   res.status(201).json({ ok: true, innings, over, bucket });
 });
 
-router.get('/:id/leaderboard', async (req, res) => {
+router.get('/:id/leaderboard', optionalAuth, async (req, res) => {
   const rows = await Prediction.aggregate([
     { $group: { _id: '$userId', name: { $first: '$name' }, points: { $sum: '$points' } } },
-    { $sort: { points: -1, name: 1 } },
-    { $limit: 20 },
   ]);
-  const leaderboard = [];
-  for (let i = 0; i < rows.length; i++) {
-    leaderboard.push({ userId: rows[i]._id, name: rows[i].name, points: rows[i].points });
-  }
-  res.json({ leaderboard });
+  res.json(buildLeaderboard(rows, req.user));
 });
 
 router.get('/:id/chat', async (req, res) => {

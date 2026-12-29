@@ -841,6 +841,13 @@ h3 {
   border-top: 1px solid #eff2ef;
 }
 
+.leaderboard__row--current {
+  margin: 0 -8px;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: #f0f8f2;
+}
+
 .leaderboard__rank {
   width: 20px;
   color: #97a39a;
@@ -883,6 +890,13 @@ h3 {
   font-weight: 650;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.leaderboard__you {
+  flex: 0 0 auto;
+  color: #2f704b;
+  font-size: 8px;
+  font-weight: 800;
 }
 
 .leaderboard__points {

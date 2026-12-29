@@ -80,6 +80,13 @@ export function attachHub(server) {
     }
   });
 
+  matchEvents.on('leaderboard', () => {
+    const text = JSON.stringify({ type: 'leaderboard' });
+    for (const ws of wss.clients) {
+      if (ws.readyState === 1) ws.send(text);
+    }
+  });
+
   // Chupchaap toota connection pakadna (JSON heartbeat hata diya, sirf ping)
   setInterval(() => {
     for (const ws of wss.clients) {

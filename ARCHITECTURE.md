@@ -44,7 +44,9 @@ frontend origin for direct browser REST requests.
    the match REST routes. The API validates access tokens and enforces
    moderation/rate limits where applicable.
 5. Over completion scores predictions; the leaderboard aggregates prediction
-   points from MongoDB.
+   points from MongoDB. Its REST response contains the top four and, for an
+   authenticated player, that player's own rank. A WebSocket notification
+   refreshes the standings after each scoring update.
 
 ## Data model
 
@@ -65,7 +67,7 @@ frontend origin for direct browser REST requests.
   `/api/matches/:id/simulate`
 - Auth routes: `/api/auth/signup`, `/api/auth/login`, `/api/auth/refresh`,
   `/api/auth/logout`, and `/api/auth/me`
-- WebSocket path: `/ws`; event names: `ball`, `chat`, `commentary`
+- WebSocket path: `/ws`; event names: `ball`, `chat`, `commentary`, `leaderboard`
 - Ask intent names: `top_scorer`, `top_wickets`, `score`, `run_rate`, `none`;
   internal player result: `player_runs`
 

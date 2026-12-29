@@ -8,6 +8,7 @@ const initialState = {
   overStrip: [],
   chat: [],
   leaderboard: [],
+  leaderboardPlayer: null,
   connection: 'connecting',
   lastSeq: 0,
 };
@@ -65,7 +66,8 @@ const matchSlice = createSlice({
       );
     },
     setLeaderboard(state, action) {
-      state.leaderboard = action.payload;
+      state.leaderboard = action.payload.leaderboard ?? [];
+      state.leaderboardPlayer = action.payload.player ?? null;
     },
     setConnection(state, action) {
       state.connection = action.payload;

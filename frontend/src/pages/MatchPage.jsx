@@ -31,6 +31,7 @@ export default function MatchPage() {
   const overStrip = useSelector((state) => state.match.overStrip);
   const chat = useSelector((state) => state.match.chat);
   const leaderboard = useSelector((state) => state.match.leaderboard);
+  const leaderboardPlayer = useSelector((state) => state.match.leaderboardPlayer);
   const connection = useSelector((state) => state.match.connection);
   const signedIn = useSelector((state) => Boolean(state.auth.token));
 
@@ -51,7 +52,7 @@ export default function MatchPage() {
         messages: chatData.messages ?? [],
       }),
     );
-    dispatch(setLeaderboard(leaderboardData.leaderboard ?? []));
+    dispatch(setLeaderboard(leaderboardData));
     return liveMatch;
   }, [dispatch]);
   const { execute, loading, error } = useAsync(loadOperation);
@@ -108,7 +109,7 @@ export default function MatchPage() {
             nextOver={next}
             signedIn={signedIn}
           />
-          <Leaderboard entries={leaderboard} />
+          <Leaderboard entries={leaderboard} player={leaderboardPlayer} />
           <AskMatch matchId={match.id} signedIn={signedIn} />
           <FanChat matchId={match.id} messages={chat} signedIn={signedIn} />
         </aside>

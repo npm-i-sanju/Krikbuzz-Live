@@ -21,7 +21,9 @@ export async function scoreOver(ball) {
 export function startScoring() {
   matchEvents.on('ball', (ball) => {
     if (!ball.overComplete && !ball.inningsEnd) return;
-    scoreOver(ball).catch((error) => console.error('Scoring failed:', error.message));
+    scoreOver(ball)
+      .then(() => matchEvents.emit('leaderboard'))
+      .catch((error) => console.error('Scoring failed:', error.message));
   });
 }
 

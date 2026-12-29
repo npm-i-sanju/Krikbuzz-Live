@@ -1,9 +1,11 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { getLeaderboard } from '../api/matchApi.js';
 import {
   receiveBall,
   receiveChat,
   setConnection,
+  setLeaderboard,
   updateCommentary,
 } from '../store/matchSlice.js';
 
@@ -23,6 +25,14 @@ export default function useMatchSocket(matchId, enabled = true) {
   useEffect(() => {
     lastSeqRef.current = lastSeq;
   }, [lastSeq]);
+
+  const refreshLeaderboard = useCallback(async () => {
+    try {
+      dispatch(setLeaderboard(await getLeaderboard(matchId)));
+    } catch (error) {
+      console.error('Could not refresh the leaderboard:', error);
+    }
+  }, [dispatch, matchId]);
 
   useEffect(() => {
     if (!matchId || !enabled) return undefined;
@@ -53,6 +63,7 @@ export default function useMatchSocket(matchId, enabled = true) {
       socket.onopen = () => {
         retryDelay = 1000;
         dispatch(setConnection('live'));
+        refreshLeaderboard();
       };
       socket.onmessage = (event) => {
         try {
@@ -60,6 +71,7 @@ export default function useMatchSocket(matchId, enabled = true) {
           if (message.type === 'ball') dispatch(receiveBall(message));
           if (message.type === 'chat') dispatch(receiveChat(message));
           if (message.type === 'commentary') dispatch(updateCommentary(message));
+          if (message.type === 'leaderboard') refreshLeaderboard();
         } catch (error) {
           console.error('Could not read a match update:', error);
         }
@@ -80,5 +92,5 @@ export default function useMatchSocket(matchId, enabled = true) {
       socket?.close();
       dispatch(setConnection('offline'));
     };
-  }, [dispatch, enabled, matchId]);
+  }, [dispatch, enabled, matchId, refreshLeaderboard]);
 }
